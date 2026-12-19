@@ -16,5 +16,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `--config-schema` writes `provider_version`, which the workbench needs to
+  import the provider's schema (anolishq/anolis-protocol#119).
 - `just test` found no harness: `scripts/conformance.py` ran the relative
   harness path the recipe passes from a temporary directory (#7).
