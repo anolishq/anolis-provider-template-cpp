@@ -10,7 +10,9 @@ What it gives you, all passing in CI:
 
 - A provider that passes the
   [anolis-protocol](https://github.com/anolishq/anolis-protocol) conformance
-  harness at level 2, with no skips.
+  harness at level 2 with no skips, including the optional, provisional
+  capability `will`. It only reports that the controller went silent; outputs
+  stay as they are.
 - A statically linked binary for linux x86_64 and arm64, built with vcpkg.
 - A release workflow that publishes what
   [`install.sh`](https://github.com/anolishq/anolis/blob/main/docs/deploy/install-sh.md#what-a-provider-release-must-provide)
@@ -44,7 +46,10 @@ it again the same way.
    covers each. The SDK checks every call's arguments against the declared
    `ArgSpec`s, so `call` checks only what an `ArgSpec` cannot express.
 5. Keep `config/conformance.yaml` runnable without hardware (a mock mode), so
-   the harness and CI can drive your provider anywhere.
+   the harness and CI can drive your provider anywhere. Point
+   `[deadline_probe]` in `config/conformance.toml` at a function of yours that
+   changes a signal. If you have none, remove it and list the test it skips in
+   `EXPECTED_SKIPS` in `scripts/conformance.py`.
 6. Build and test. You need [vcpkg](https://github.com/microsoft/vcpkg) with
    `VCPKG_ROOT` set, CMake, Ninja, a C++20 compiler, `pkg-config` and Python 3:
 
@@ -73,7 +78,10 @@ constant, and it counts the energy it draws at `rated_w`.
 | `set_power(power: 0..1)` | ACTUATE | 0 is the safe state, so the runtime can stop it |
 | `reset_energy()` | CONFIG | returns the energy count it cleared |
 
-The provider turns every heater off when it exits, however the session ends.
+The provider turns every heater off when the session ends: its input closes or
+a frame cannot be read. It does not when a signal kills it or when `read()` or
+`call()` throws, which ends the process, so return an error from them instead.
+An output that must be safe after a crash needs a watchdog in the device.
 
 ## Install
 

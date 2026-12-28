@@ -10,8 +10,10 @@
 //   --check-config; load_config() reads it.
 // - heater_capabilities() declares what the runtime can read and call. The SDK
 //   checks every call's arguments against it before call() runs.
-// - TemplateRuntime answers inventory, reads and calls; stop() puts every output
-//   in its safe state, and main() runs it on any exit through on_shutdown.
+// - TemplateRuntime answers inventory, reads and calls. stop() puts every output
+//   in its safe state; run_loop runs it through on_shutdown when the session
+//   ends. It does not run when a signal kills the process or when read() or
+//   call() throws, which ends the process: return an error from them instead.
 
 #include <chrono>
 #include <cmath>
@@ -190,7 +192,7 @@ public:
         sdk::ProviderMetadata meta;
         meta.name = kName;
         meta.version = kVersion;
-        meta.hello_extra["supports_wait_ready"] = "true";
+        meta.supports_will = true;
         meta.hello_extra["conformance_level"] = "2";  // checked against config/conformance.toml
         return meta;
     }
