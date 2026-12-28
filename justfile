@@ -15,7 +15,7 @@ build:
 
 # Run the anolis-protocol conformance harness against the built provider
 test: build
-    test -x .harness/bin/anolis-adpp-conformance || (python3 -m venv .harness && .harness/bin/pip install -q "anolis-protocol[conformance] @ {{harness_wheel}}")
+    test "$(cat .harness/wheel 2>/dev/null)" = "{{harness_wheel}}" || (python3 -m venv --clear .harness && .harness/bin/pip install -q "anolis-protocol[conformance] @ {{harness_wheel}}" && echo "{{harness_wheel}}" > .harness/wheel)
     python3 scripts/conformance.py {{binary}} .harness/bin/anolis-adpp-conformance
 
 # Format the C++ sources (clang-format 18)
