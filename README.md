@@ -10,7 +10,8 @@ What it gives you, all passing in CI:
 
 - A provider that passes the
   [anolis-protocol](https://github.com/anolishq/anolis-protocol) conformance
-  harness at level 2, with no skips.
+  harness at level 2 with no skips, including the optional capability `will`
+  (its observe regime).
 - A statically linked binary for linux x86_64 and arm64, built with vcpkg.
 - A release workflow that publishes what
   [`install.sh`](https://github.com/anolishq/anolis/blob/main/docs/deploy/install-sh.md#what-a-provider-release-must-provide)
